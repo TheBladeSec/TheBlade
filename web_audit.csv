@@ -1,0 +1,4 @@
+URL,STATUS_CODE,SERVER,SERVICE,RISK
+https://example.com,200,cloudflare,HTTPS,Low
+URL,STATUS_CODE,SERVER,SERVICE,RISK
+https://google.com,200,gws,HTTPS,Low
