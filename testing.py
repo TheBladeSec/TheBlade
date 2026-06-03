@@ -1,5 +1,5 @@
 import socket
-import csv
+import json
 
 def scan_port(ip,port):
     try:
@@ -19,41 +19,48 @@ def scan_port(ip,port):
     
 
 def scan_service(port):
-    service={
-        21:"FTP",
-        22:"SSH",
-        23:"Telnet",
-        80:"HTTP",
-        443:"HTTPS",
-        445:"SMB",
-    }
-
-    return service.get(port,"Unknown")
+ service = {
+    21:"FTP",22:"SSH",23:"Telnet",
+    80:"HTTP",443:"HTTPS",445:"SMB",
+    3306:"MySQl",27017:"MongoDB",
+    8080:"Web Admin",8443:"Secure Admin",
+    161:"SNMP",3389:"RDP",5900:"VNC",
+    5432:"PostgreSQL",1433:"MSSQL"
+}
+ return service.get(port,"Unknown")
 
 
 def scan_risk(port):
-    if port in [21,23,445]:
+    if port in [21, 23, 445, 3389, 5900, 161, 1433, 3306, 5432, 27017, 8080, 8443]:
         return "HIGH"
-    elif port in [22,80]:
+    elif port in [22, 80]:
         return "MEDIUM"
-    elif port==443:
+    elif port == 443:
         return "LOW"
-    
+    else:
+        return "UNKNOWN"
 
 url=input("Enter IP Address=")
-ports=[21,22,23,80,443,445]
+ports=[21,22,23,80,443,445,3389,5900,161,1433,3306,5432,27017,8080,8443]
+open_ports = []
+closed_ports = []
+filtered_ports = []
 
-with open("Test.csv","w",newline="") as file:
-    writer=csv.writer(file)
+for port in ports:
+       
+    s= socket.socket()
+    s.settimeout(1)
+    try:
+        result = s.connect_ex((url,port))
+        if result == 0:
+            open_ports.append({"ports": port,"services":scan_service(port), "Status":"Open","risk":scan_risk(port)})
+        else:
+            closed_ports.append({"ports": port,"services":scan_service(port),"Status":"Closed","risk":scan_risk(port)})
+    except:
+         filtered_ports.append({"ports": port,"services":scan_service(port),"Status":"Filtered","risk":scan_risk(port)})
 
-    writer.writerow(["IP","Port","STATUS","SERVICE","RISK"])
-    print("Scanning Ports....")
+results = open_ports+closed_ports+filtered_ports
+with open("result.json","w") as file:
+    json.dump(results,file,indent=4)
 
-    for port in ports:
-        status=scan_port(url,port)
-        service=scan_service(port)
-        risk=scan_risk(port)
-
-        print(f"PORT {port}->{status}->{service}->{risk}")
-        writer.writerow([url,port,status,service,risk,])
 
