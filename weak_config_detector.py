@@ -33,7 +33,7 @@ def check_telnet(results, findings):
         findings.append((9.0, 23, "Telnet", "Disable Telnet and use SSH instead."))
 
 def check_ssh(results, findings):
-    if get_status(results, 22) != "OPEN":
+    if get_status(results, 22) == "OPEN":
         findings.append((3.0, 22, "SSH", "SSH is Exposed - Restrict access to trusted IPs or VPN users."))
 
 def check_http_without_https(results, findings):

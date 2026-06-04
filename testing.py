@@ -59,7 +59,8 @@ for port in ports:
         "status": status
     }
     if status=="OPEN":
-        print(f"Port {port}-> OPEN ->{service}")
+        print()
+        print(f"Port {port} -> OPEN -> {service}")
         open_ports.append(result)
     elif status=="CLOSED":
         closed_ports.append(result)
