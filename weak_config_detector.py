@@ -21,7 +21,7 @@ def print_row(risk, port, service, remediation):
     print(f"  {risk_col}  {port_col}  {service_col}  {remediation}")
 
 def print_header():
-    total = 120
+    total = 125
     print("=" * total)
     print("WEAK CONFIGURATION DETECTION REPORT".center(90))
     print("=" * total)
@@ -89,7 +89,7 @@ def run_detection(ip, file="result.json"):
     else:
         print("  No weak configurations detected.")
 
-    print("=" * 120)
+    print("=" * 125)
     print("Detection Complete")
 
     http_open  = get_status(results, 80)  == "OPEN"
