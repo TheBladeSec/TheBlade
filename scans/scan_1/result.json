@@ -1,0 +1,77 @@
+[
+    {
+        "port": 445,
+        "service": "SMB",
+        "status": "OPEN"
+    },
+    {
+        "port": 21,
+        "service": "FTP",
+        "status": "CLOSED"
+    },
+    {
+        "port": 22,
+        "service": "SSH",
+        "status": "CLOSED"
+    },
+    {
+        "port": 23,
+        "service": "Telnet",
+        "status": "CLOSED"
+    },
+    {
+        "port": 80,
+        "service": "HTTP",
+        "status": "CLOSED"
+    },
+    {
+        "port": 443,
+        "service": "HTTPS",
+        "status": "CLOSED"
+    },
+    {
+        "port": 3389,
+        "service": "RDP",
+        "status": "CLOSED"
+    },
+    {
+        "port": 5900,
+        "service": "VNC",
+        "status": "CLOSED"
+    },
+    {
+        "port": 161,
+        "service": "SNMP",
+        "status": "CLOSED"
+    },
+    {
+        "port": 1433,
+        "service": "MSSQL",
+        "status": "CLOSED"
+    },
+    {
+        "port": 3306,
+        "service": "MySQL",
+        "status": "CLOSED"
+    },
+    {
+        "port": 5432,
+        "service": "PostgreSQL",
+        "status": "CLOSED"
+    },
+    {
+        "port": 27017,
+        "service": "MongoDB",
+        "status": "CLOSED"
+    },
+    {
+        "port": 8080,
+        "service": "Web Admin",
+        "status": "CLOSED"
+    },
+    {
+        "port": 8443,
+        "service": "Secure Admin",
+        "status": "CLOSED"
+    }
+]
