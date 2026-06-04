@@ -1,5 +1,6 @@
 import socket
 import json
+from ping_sweep import ping_host
 
 def scan_port(ip,port):
     try:
@@ -42,14 +43,22 @@ def scan_service(port):
 #    else:
 #        return "UNKNOWN"
 
-url=input("Enter IP Address=")
+ip=input("Enter IP Address=")
+if ping_host(ip):
+    print(f"{ip} is Alive")
+    print("Starting Port Scan...\n")
+else:
+    print(f"{ip} is not responding")
+    exit()
+
+
 ports=[21,22,23,80,443,445,3389,5900,161,1433,3306,5432,27017,8080,8443]
 open_ports = []
 closed_ports = []
 filtered_ports = []
 
 for port in ports:
-    status=scan_port(url,port)
+    status=scan_port(ip,port)
     service=scan_service(port)
     # risk=scan_risk(port)
     result = {
