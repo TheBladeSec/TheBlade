@@ -1,7 +1,11 @@
 import json
+import sys
+import os
+from banner_disclosure import run_banner_disclosure
 
 def load_results(file="result.json"):
-    with open(file, "r") as f:
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(base_dir, file), "r") as f:
         return json.load(f)
 
 def get_status(results, port):
@@ -62,7 +66,7 @@ def check_snmp(results, findings):
     if get_status(results, 161) == "OPEN":
         findings.append((6.5, 161, "SNMP", "Disable if unused, restrict access, and avoid default community strings."))
 
-def run_detection(file="result.json"):
+def run_detection(ip, file="result.json"):
     print(f"\nLoading scan results from {file}...")
     results = load_results(file)
     print(f"Loaded {len(results)} port entries\n")
@@ -88,4 +92,27 @@ def run_detection(file="result.json"):
     print("=" * 120)
     print("Detection Complete")
 
-run_detection("result.json")
+    http_open  = get_status(results, 80)  == "OPEN"
+    https_open = get_status(results, 443) == "OPEN"
+    ssh_open   = get_status(results, 22)  == "OPEN"
+    ftp_open   = get_status(results, 21)  == "OPEN"
+
+    if http_open or https_open or ssh_open or ftp_open:
+        print()
+        choice = input("Do you want to do Advanced Detection? [Y/n]: ").strip().lower()
+        if choice in ("", "y"):
+            open_ports = []
+            if http_open:
+                open_ports.append(80)
+            if https_open:
+                open_ports.append(443)
+            if ssh_open:
+                open_ports.append(22)
+            if ftp_open:
+                open_ports.append(21)
+            run_banner_disclosure(ip, open_ports)
+        else:
+            print("Skipping Advanced Detection.")
+
+ip = sys.argv[1] if len(sys.argv) > 1 else input("\nEnter the IP Address that was scanned: ").strip()
+run_detection(ip)
