@@ -13,7 +13,9 @@ def scan_port(ip,port):
             return "OPEN"
         else:
             return "CLOSED"
-        
+
+    except socket.timeout:
+        return "FILTERED"
     except Exception as e:
         return f"ERROR:{e}"
     
@@ -30,15 +32,15 @@ def scan_service(port):
  return service.get(port,"Unknown")
 
 
-#def scan_risk(port):
-#    if port in [21, 23, 445, 3389, 5900, #161, 1433, 3306, 5432, 27017, 8080, #8443]:
-#        return "HIGH"
-#    elif port in [22, 80]:
-#        return "MEDIUM"
-#    elif port == 443:
-#        return "LOW"
-#    else:
-#        return "UNKNOWN"
+def scan_risk(port):
+   if port in [21, 23, 445, 3389, 5900, 161, 1433, 3306, 5432, 27017, 8080, 8443]:
+       return "HIGH"
+   elif port in [22, 80]:
+       return "MEDIUM"
+   elif port == 443:
+       return "LOW"
+   else:
+       return "UNKNOWN"
 
 url=input("Enter IP Address=")
 ports=[21,22,23,80,443,445,3389,5900,161,1433,3306,5432,27017,8080,8443]
@@ -47,20 +49,48 @@ closed_ports = []
 filtered_ports = []
 
 for port in ports:
-       
-    s= socket.socket()
-    s.settimeout(1)
-    try:
-        result = s.connect_ex((url,port))
-        if result == 0:
-            open_ports.append({"ports": port,"services":scan_service(port), "Status":"Open",})
-        else:
-            closed_ports.append({"ports": port,"services":scan_service(port),"Status":"Closed"})
-    except:
-         filtered_ports.append({"ports": port,"services":scan_service(port),"Status":"Filtered"})
+    status=scan_port(url,port)
+    service=scan_service(port)
+    risk=scan_risk(port)
+    result = {
+        "port": port,
+        "service": service,
+        "risk": risk,
+        "status": status
+    }
+    if status=="OPEN":
+        print(f"Port {port}-> OPEN ->{service}->{risk}")
+        open_ports.append(result)
+    elif status=="CLOSED":
+        closed_ports.append(result)
+    elif status=="FILTERED":
+        filtered_ports.append(result)
+    
 
 results = open_ports+closed_ports+filtered_ports
-with open("result.json","w") as file:
-    json.dump(results,file,indent=4)
+with open("result.json", "w") as file:
+    json.dump(results, file, indent=4)
+
+with open("open_ports.json", "w") as file:
+    json.dump(open_ports, file, indent=4)
+
+with open("closed_ports.json", "w") as file:
+    json.dump(closed_ports, file, indent=4)
+
+with open("filtered_ports.json", "w") as file:
+    json.dump(filtered_ports, file, indent=4)
+
+
+print("\nScan Complete")
+
+print(f"Open Ports     : {len(open_ports)}")
+print(f"Closed Ports   : {len(closed_ports)}")
+print(f"Filtered Ports : {len(filtered_ports)}")
+
+print("\nReports Generated:")
+print("result.json")
+print("open_ports.json")
+print("closed_ports.json")
+print("filtered_ports.json")
 
 
