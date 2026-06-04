@@ -1,7 +1,0 @@
-[
-    {
-        "port": 445,
-        "service": "SMB",
-        "status": "OPEN"
-    }
-]
