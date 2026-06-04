@@ -87,10 +87,10 @@ print(f"Open Ports     : {len(open_ports)}")
 print(f"Closed Ports   : {len(closed_ports)}")
 print(f"Filtered Ports : {len(filtered_ports)}")
 
-print("\nReports Generated:")
-print("result.json")
-print("open_ports.json")
-print("closed_ports.json")
-print("filtered_ports.json")
+#print("\nReports Generated:")
+#print("result.json")
+#print("open_ports.json")
+#print("closed_ports.json")
+#print("filtered_ports.json")
 
 
