@@ -104,4 +104,4 @@ print(f"Filtered Ports : {len(filtered_ports)}")
 #print("filtered_ports.json")
 
 import subprocess
-subprocess.run(["python", "weak_config_detector.py"])
+subprocess.run(["python", "weak_config_detector.py", ip])
