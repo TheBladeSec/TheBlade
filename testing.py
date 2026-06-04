@@ -4,7 +4,7 @@ import json
 def scan_port(ip,port):
     try:
         s=socket.socket()
-        s.settimeout(2)
+        s.settimeout(1)
 
         result=s.connect_ex((ip,port))
         s.close()
