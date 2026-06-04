@@ -32,15 +32,15 @@ def scan_service(port):
  return service.get(port,"Unknown")
 
 
-def scan_risk(port):
-   if port in [21, 23, 445, 3389, 5900, 161, 1433, 3306, 5432, 27017, 8080, 8443]:
-       return "HIGH"
-   elif port in [22, 80]:
-       return "MEDIUM"
-   elif port == 443:
-       return "LOW"
-   else:
-       return "UNKNOWN"
+# def scan_risk(port):
+#    if port in [21, 23, 445, 3389, 5900, 161, 1433, 3306, 5432, 27017, 8080, 8443]:
+#        return "HIGH"
+#    elif port in [22, 80]:
+#        return "MEDIUM"
+#    elif port == 443:
+#        return "LOW"
+#    else:
+#        return "UNKNOWN"
 
 url=input("Enter IP Address=")
 ports=[21,22,23,80,443,445,3389,5900,161,1433,3306,5432,27017,8080,8443]
@@ -51,15 +51,15 @@ filtered_ports = []
 for port in ports:
     status=scan_port(url,port)
     service=scan_service(port)
-    risk=scan_risk(port)
+    # risk=scan_risk(port)
     result = {
         "port": port,
         "service": service,
-        "risk": risk,
+        # "risk": risk,
         "status": status
     }
     if status=="OPEN":
-        print(f"Port {port}-> OPEN ->{service}->{risk}")
+        print(f"Port {port}-> OPEN ->{service}")
         open_ports.append(result)
     elif status=="CLOSED":
         closed_ports.append(result)
