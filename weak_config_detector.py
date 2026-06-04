@@ -1,0 +1,91 @@
+import json
+
+def load_results(file="result.json"):
+    with open(file, "r") as f:
+        return json.load(f)
+
+def get_status(results, port):
+    for entry in results:
+        if entry["port"] == port:
+            return entry["status"]
+    return None
+
+def print_row(risk, port, service, remediation):
+    risk_col    = f"{risk:<18}"
+    port_col    = f"{str(port):^12}"
+    service_col = f"{service:^16}"
+    print(f"  {risk_col}  {port_col}  {service_col}  {remediation}")
+
+def print_header():
+    total = 120
+    print("=" * total)
+    print("WEAK CONFIGURATION DETECTION REPORT".center(90))
+    print("=" * total)
+    header_risk    = f"{'Risk Score(out of 10)':<18}"
+    header_port    = f"{'Port No.':^12}"
+    header_service = f"{'Service':^16}"
+    header_remed   = "Remediation"
+    print(f"  {header_risk}  {header_port}  {header_service}  {header_remed}")
+    print("-" * total)
+
+def check_telnet(results, findings):
+    if get_status(results, 23) == "OPEN":
+        findings.append((9.0, 23, "Telnet", "Disable Telnet and use SSH instead."))
+
+def check_ssh(results, findings):
+    if get_status(results, 22) != "OPEN":
+        findings.append((3.0, 22, "SSH", "SSH is Exposed - Restrict access to trusted IPs or VPN users."))
+
+def check_http_without_https(results, findings):
+    if get_status(results, 80) == "OPEN" and get_status(results, 443) != "OPEN":
+        findings.append((7.0, 80, "HTTP", "HTTP is OPEN but HTTPS is CLOSED - Enable TLS and serve over HTTPS."))
+
+def check_database_ports(results, findings):
+    db_services = {1433: "MSSQL", 3306: "MySQL", 5432: "PostgreSQL", 27017: "MongoDB"}
+    for port, service in db_services.items():
+        if get_status(results, port) == "OPEN":
+            findings.append((8.0, port, service, "Restrict database access using firewalls and allow only trusted hosts."))
+
+def check_rdp(results, findings):
+    if get_status(results, 3389) == "OPEN":
+        findings.append((8.5, 3389, "RDP", "Restrict access via VPN, firewall rules, or IP allowlists."))
+
+def check_smb(results, findings):
+    if get_status(results, 445) == "OPEN":
+        findings.append((8.0, 445, "SMB", "Restrict SMB access and disable unnecessary shares."))
+
+def check_vnc(results, findings):
+    if get_status(results, 5900) == "OPEN":
+        findings.append((7.5, 5900, "VNC", "Restrict access and use secure remote management solutions."))
+
+def check_snmp(results, findings):
+    if get_status(results, 161) == "OPEN":
+        findings.append((6.5, 161, "SNMP", "Disable if unused, restrict access, and avoid default community strings."))
+
+def run_detection(file="result.json"):
+    print(f"\nLoading scan results from {file}...")
+    results = load_results(file)
+    print(f"Loaded {len(results)} port entries\n")
+
+    findings = []
+    check_telnet(results, findings)
+    check_ssh(results, findings)
+    check_http_without_https(results, findings)
+    check_database_ports(results, findings)
+    check_rdp(results, findings)
+    check_smb(results, findings)
+    check_vnc(results, findings)
+    check_snmp(results, findings)
+
+    print_header()
+
+    if findings:
+        for risk, port, service, remediation in findings:
+            print_row(f"[{risk}]", port, service, remediation)
+    else:
+        print("  No weak configurations detected.")
+
+    print("=" * 120)
+    print("Detection Complete")
+
+run_detection("result.json")
