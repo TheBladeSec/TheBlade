@@ -2,6 +2,9 @@ import json
 import sys
 import os
 from banner_disclosure import run_banner_disclosure
+from https_redirect import run_https_redirect_check
+from ftp_anonymous import run_ftp_anonymous_check
+from directory_listing    import run_directory_listing_check
 
 def load_results(file="result.json"):
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +35,9 @@ def print_header():
     print(f"  {header_risk}  {header_port}  {header_service}  {header_remed}")
     print("-" * total)
 
+def check_ftp(results, findings):
+    if get_status(results, 21) == "OPEN":
+        findings.append((8.5, 21, "FTP", "Disable FTP and use SFTP or SCP instead - FTP transmits data unencrypted."))
 def check_telnet(results, findings):
     if get_status(results, 23) == "OPEN":
         findings.append((9.0, 23, "Telnet", "Disable Telnet and use SSH instead."))
@@ -72,6 +78,7 @@ def run_detection(ip, file="result.json"):
     print(f"Loaded {len(results)} port entries\n")
 
     findings = []
+    check_ftp(results, findings)
     check_telnet(results, findings)
     check_ssh(results, findings)
     check_http_without_https(results, findings)
@@ -102,17 +109,17 @@ def run_detection(ip, file="result.json"):
         choice = input("Do you want to do Advanced Detection? [Y/n]: ").strip().lower()
         if choice in ("", "y"):
             open_ports = []
-            if http_open:
-                open_ports.append(80)
-            if https_open:
-                open_ports.append(443)
-            if ssh_open:
-                open_ports.append(22)
-            if ftp_open:
-                open_ports.append(21)
+            if http_open:  open_ports.append(80)
+            if https_open: open_ports.append(443)
+            if ssh_open:   open_ports.append(22)
+            if ftp_open:   open_ports.append(21)
+
             run_banner_disclosure(ip, open_ports)
-        else:
-            print("Skipping Advanced Detection.")
+            run_https_redirect_check(ip, open_ports)
+            run_ftp_anonymous_check(ip, open_ports)
+            run_directory_listing_check(ip, open_ports)
+    else:
+        print("Skipping Advanced Detection.")
 
 ip = sys.argv[1] if len(sys.argv) > 1 else input("\nEnter the IP Address that was scanned: ").strip()
 run_detection(ip)

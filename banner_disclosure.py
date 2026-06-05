@@ -120,3 +120,4 @@ def run_banner_disclosure(ip, open_ports):
 
     print("=" * 80)
     print("Banner Disclosure Check Complete")
+
