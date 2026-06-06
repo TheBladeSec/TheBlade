@@ -1,16 +1,26 @@
 import json
 import sys
 import os
-from banner_disclosure import run_banner_disclosure
-from https_redirect import run_https_redirect_check
-from ftp_anonymous import run_ftp_anonymous_check
-from directory_listing    import run_directory_listing_check
-from admin_interface import run_admin_interface_check
+from banner_disclosure     import run_banner_disclosure
+from https_redirect        import run_https_redirect_check
+from ftp_anonymous         import run_ftp_anonymous_check
+from directory_listing     import run_directory_listing_check
+from admin_interface       import run_admin_interface_check
+from reports               import generate_report
+
 
 def load_results(file="result.json"):
     base_dir = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(base_dir, file), "r") as f:
         return json.load(f)
+
+def load_port_file(filename):
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    filepath = os.path.join(base_dir, filename)
+    if os.path.exists(filepath):
+        with open(filepath, "r") as f:
+            return json.load(f)
+    return []
 
 def get_status(results, port):
     for entry in results:
@@ -38,7 +48,7 @@ def print_header():
 
 def check_ftp(results, findings):
     if get_status(results, 21) == "OPEN":
-        findings.append((8.5, 21, "FTP", "Disable FTP and use SFTP or SCP instead - FTP transmits data unencrypted."))
+        findings.append((8.5, 21, "FTP", "Disable FTP and use SFTP or SCP instead."))
 
 def check_telnet(results, findings):
     if get_status(results, 23) == "OPEN":
@@ -46,17 +56,17 @@ def check_telnet(results, findings):
 
 def check_ssh(results, findings):
     if get_status(results, 22) == "OPEN":
-        findings.append((3.0, 22, "SSH", "SSH is Exposed - Restrict access to trusted IPs or VPN users."))
+        findings.append((3.0, 22, "SSH", "Restrict access to trusted IPs or VPN users."))
 
 def check_http_without_https(results, findings):
     if get_status(results, 80) == "OPEN" and get_status(results, 443) != "OPEN":
-        findings.append((7.0, 80, "HTTP", "HTTP is OPEN but HTTPS is CLOSED - Enable TLS and serve over HTTPS."))
+        findings.append((7.0, 80, "HTTP", "HTTP is OPEN but HTTPS is CLOSED - Enable TLS."))
 
 def check_database_ports(results, findings):
     db_services = {1433: "MSSQL", 3306: "MySQL", 5432: "PostgreSQL", 27017: "MongoDB"}
     for port, service in db_services.items():
         if get_status(results, port) == "OPEN":
-            findings.append((8.0, port, service, "Restrict database access using firewalls and allow only trusted hosts."))
+            findings.append((8.0, port, service, "Restrict database access using firewalls."))
 
 def check_rdp(results, findings):
     if get_status(results, 3389) == "OPEN":
@@ -68,11 +78,11 @@ def check_smb(results, findings):
 
 def check_vnc(results, findings):
     if get_status(results, 5900) == "OPEN":
-        findings.append((7.5, 5900, "VNC", "Restrict access and use secure remote management solutions."))
+        findings.append((7.5, 5900, "VNC", "Restrict access and use secure remote management."))
 
 def check_snmp(results, findings):
     if get_status(results, 161) == "OPEN":
-        findings.append((6.5, 161, "SNMP", "Disable if unused, restrict access, and avoid default community strings."))
+        findings.append((6.5, 161, "SNMP", "Disable if unused and avoid default community strings."))
 
 def run_detection(ip, file="result.json"):
     print(f"\nLoading scan results from {file}...")
@@ -118,11 +128,20 @@ def run_detection(ip, file="result.json"):
 
             run_banner_disclosure(ip, open_ports)
             run_https_redirect_check(ip, open_ports)
-            run_ftp_anonymous_check(ip, open_ports)
             run_directory_listing_check(ip, open_ports)
             run_admin_interface_check(ip, open_ports)
-    else:
-        print("Skipping Advanced Detection.")
+            run_ftp_anonymous_check(ip, open_ports)
+        else:
+            print("Skipping Advanced Detection.")
+
+    # Generate PDF Report
+    # Load the three separate port files written by testing.py
+    print("\nGenerating PDF Report...")
+    open_ports_data    = load_port_file("open_ports.json")
+    closed_ports_data  = load_port_file("closed_ports.json")
+    filtered_ports_data = load_port_file("filtered_ports.json")
+    generate_report(ip, open_ports_data, closed_ports_data, filtered_ports_data, findings)
+
 
 ip = sys.argv[1] if len(sys.argv) > 1 else input("\nEnter the IP Address that was scanned: ").strip()
 run_detection(ip)
