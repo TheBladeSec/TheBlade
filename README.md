@@ -148,10 +148,10 @@ Unauthorized scanning may be **illegal** in your country.
 ## 👥 Contributors
 
  |Noel Massey|                                                
- |Joy Patel| 
- |Om Rathwa| 
- |Krunalsinh Parmar| 
- |Nirmalsharan Patel| 
+ |Joy Patel|                                                                                        
+ |Om Rathwa|                                                                                                                           
+ |Krunalsinh Parmar|                                                                                
+ |Nirmalsharan Patel|                                                                                              
 
 ---
 
