@@ -147,11 +147,11 @@ Unauthorized scanning may be **illegal** in your country.
 
 ## 👥 Contributors
 
- Noel Massey
- Joy Patel
- Om Rathwa
- Krunalsinh Parmar
- Nirmalsharan Patel
+ |Noel Massey|                                                
+ |Joy Patel| 
+ |Om Rathwa| 
+ |Krunalsinh Parmar| 
+ |Nirmalsharan Patel| 
 
 ---
 
