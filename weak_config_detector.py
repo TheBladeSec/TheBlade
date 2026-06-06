@@ -5,6 +5,7 @@ from banner_disclosure import run_banner_disclosure
 from https_redirect import run_https_redirect_check
 from ftp_anonymous import run_ftp_anonymous_check
 from directory_listing    import run_directory_listing_check
+from admin_interface import run_admin_interface_check
 
 def load_results(file="result.json"):
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +39,7 @@ def print_header():
 def check_ftp(results, findings):
     if get_status(results, 21) == "OPEN":
         findings.append((8.5, 21, "FTP", "Disable FTP and use SFTP or SCP instead - FTP transmits data unencrypted."))
+
 def check_telnet(results, findings):
     if get_status(results, 23) == "OPEN":
         findings.append((9.0, 23, "Telnet", "Disable Telnet and use SSH instead."))
@@ -118,6 +120,7 @@ def run_detection(ip, file="result.json"):
             run_https_redirect_check(ip, open_ports)
             run_ftp_anonymous_check(ip, open_ports)
             run_directory_listing_check(ip, open_ports)
+            run_admin_interface_check(ip, open_ports)
     else:
         print("Skipping Advanced Detection.")
 
