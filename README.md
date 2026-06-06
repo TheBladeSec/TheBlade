@@ -99,7 +99,7 @@ Socket-Scan/
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/YourOrgName/Socket-Scan.git
+git clone https://github.com/TheBladeSec/Socket-Scan.git
 cd Socket-Scan
 ```
 
@@ -113,7 +113,7 @@ pip install -r requirements.txt
 ## ▶️ Usage
 
 ```bash
-python testing.py
+python main.py
 ```
 
 - Enter the target IP address when prompted
