@@ -191,14 +191,14 @@ def run_directory_listing_check(ip, open_ports):
     print("ADVANCED DETECTION - DIRECTORY LISTING CHECK".center(80))
     print("=" * 80)
 
-    # Only run if HTTP or HTTPS is open
+    
     if 80 not in open_ports and 443 not in open_ports:
         print("\n  Skipping Directory Listing Check.")
         print("  Reason: No HTTP or HTTPS port is open.")
         print("=" * 80)
         return
 
-    # Use HTTP if available, HTTPS if only that is open
+    
     base_urls = []
     if 80 in open_ports:
         base_urls.append(f"http://{ip}")

@@ -1,6 +1,33 @@
 import socket
 import json
 from ping_sweep import ping_host
+from colorama import init, Fore, Style
+
+init(autoreset=True)
+ 
+def print_banner():
+    R = Fore.RED
+    X = Style.RESET_ALL
+    banner = f"""
+{R}  ████████╗██╗  ██╗███████╗    ██████╗ ██╗      █████╗ ██████╗ ███████╗
+  ╚══██╔══╝██║  ██║██╔════╝    ██╔══██╗██║     ██╔══██╗██╔══██╗██╔════╝
+     ██║   ███████║█████╗      ██████╔╝██║     ███████║██║  ██║█████╗
+     ██║   ██╔══██║██╔══╝      ██╔══██╗██║     ██╔══██║██║  ██║██╔══╝
+     ██║   ██║  ██║███████╗    ██████╔╝███████╗██║  ██║██████╔╝███████╗
+     ╚═╝   ╚═╝  ╚═╝╚══════╝   ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝
+ 
+  ───────────────────────────────────────────────────────────
+      [ N E T W O R K   S E C U R I T Y   A U D I T O R ]
+  ───────────────────────────────────────────────────────────
+  Version 1.0
+  [+] Port Scanner Loaded
+  [+] Service Detection Engine Loaded
+  [+] Configuration Analyzer Loaded
+  [+] Advanced Detection Engine Loaded{X}
+    """
+    print(banner)
+ 
+print_banner()
 
 def scan_port(ip,port):
     try:
@@ -43,7 +70,7 @@ def scan_service(port):
 #    else:
 #        return "UNKNOWN"
 
-ip=input("Enter IP Address=")
+ip=input("Enter IP Address = ")
 if ping_host(ip):
     print(f"{ip} is Alive")
     print("Starting Port Scan...\n")

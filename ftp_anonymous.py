@@ -28,7 +28,7 @@ def run_ftp_anonymous_check(ip, open_ports):
     print("ADVANCED DETECTION - FTP ANONYMOUS LOGIN CHECK".center(80))
     print("=" * 80)
 
-    # Only run if FTP port is open
+
     if 21 not in open_ports:
         print("\n  Skipping FTP Anonymous Login Check.")
         print("  Reason: FTP (Port 21) is not open.")

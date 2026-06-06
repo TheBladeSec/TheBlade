@@ -7,8 +7,7 @@ from reportlab.lib import colors
 
 
 def generate_report(ip, open_ports, closed_ports, filtered_ports, findings=None):
-    # FIX 1: Never use mutable default arguments in Python.
-    # Using None and assigning inside the function is the correct pattern.
+    
     if findings is None:
         findings = []
 
@@ -35,8 +34,7 @@ def generate_report(ip, open_ports, closed_ports, filtered_ports, findings=None)
     if open_ports:
         story.append(Paragraph("Open Ports", styles['Heading1']))
 
-        # FIX 2: Removed p["risk"] — risk key does not exist in port dictionaries.
-        # Port entries only have: port, service, status (see result.json / testing.py).
+       
         data = [["Port", "Service", "Status"]]
         for p in open_ports:
             data.append([str(p["port"]), p["service"], p["status"]])
