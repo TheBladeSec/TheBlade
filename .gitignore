@@ -1,0 +1,33 @@
+# ── Scan output files (generated per user session) ──
+*.json
+result.json
+open_ports.json
+closed_ports.json
+filtered_ports.json
+
+# ── Generated reports ──
+reports/
+
+# ── Python cache ──
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ── Test / personal files ──
+*.csv
+*.txt.bak
+
+# ── Virtual environments ──
+venv/
+env/
+.venv/
+
+# ── OS generated files ──
+.DS_Store
+Thumbs.db
+
+# ── IDE / Editor files ──
+.vscode/
+.idea/
+*.suo
+*.user
