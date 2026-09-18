@@ -213,7 +213,7 @@ def run_admin_interface_check(ip, open_ports):
         print("\n  Skipping Admin Interface Check.")
         print("  Reason: No HTTP or HTTPS port is open.")
         print("=" * 80)
-        return
+        return []
 
     base_urls = []
     if 80 in open_ports:
@@ -231,6 +231,8 @@ def run_admin_interface_check(ip, open_ports):
             print(f"  Checking {path:<45}", end="\r")
             result = check_path(base_url, path)
             if result:
+                result["label"]    = get_http_label(result["code"])
+                result["severity"] = get_severity(result["code"])
                 findings.append(result)
 
         print(" " * 70, end="\r")
@@ -250,3 +252,5 @@ def run_admin_interface_check(ip, open_ports):
 
     print("=" * 80)
     print("Admin Interface Check Complete")
+
+    return findings

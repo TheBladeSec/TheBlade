@@ -196,7 +196,7 @@ def run_directory_listing_check(ip, open_ports):
         print("\n  Skipping Directory Listing Check.")
         print("  Reason: No HTTP or HTTPS port is open.")
         print("=" * 80)
-        return
+        return []
 
     
     base_urls = []
@@ -230,3 +230,5 @@ def run_directory_listing_check(ip, open_ports):
 
     print("=" * 80)
     print("Directory Listing Check Complete")
+
+    return findings

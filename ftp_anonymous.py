@@ -33,7 +33,7 @@ def run_ftp_anonymous_check(ip, open_ports):
         print("\n  Skipping FTP Anonymous Login Check.")
         print("  Reason: FTP (Port 21) is not open.")
         print("=" * 80)
-        return
+        return None
 
     print(f"\n  Target : {ip}:21")
     print()
@@ -52,7 +52,10 @@ def run_ftp_anonymous_check(ip, open_ports):
             print(f"  Reason   : Server did not return 220. Got: {welcome}")
             print("=" * 80)
             print("FTP Anonymous Login Check Complete")
-            return
+            return {
+                "vulnerable": False,
+                "reason"    : f"Server did not return 220. Got: {welcome}",
+            }
 
         print(f"  Status   : Connected  (220 - Server Accepted Connection)")
         print(f"  Banner   : {welcome.strip()}")
@@ -63,7 +66,11 @@ def run_ftp_anonymous_check(ip, open_ports):
         print(f"  Detail   : {e}")
         print("=" * 80)
         print("FTP Anonymous Login Check Complete")
-        return
+        return {
+            "vulnerable": False,
+            "reason"    : f"Could not connect to FTP server: {e}",
+            "error"     : True,
+        }
 
     # Step 3 & 4: Try anonymous usernames
     vulnerable = False
@@ -137,3 +144,15 @@ def run_ftp_anonymous_check(ip, open_ports):
 
     print("=" * 80)
     print("FTP Anonymous Login Check Complete")
+
+    if vulnerable:
+        return {
+            "vulnerable": True,
+            "username"  : successful_user,
+            "password"  : successful_pass,
+        }
+    else:
+        return {
+            "vulnerable": False,
+            "reason"    : "No anonymous credentials were accepted",
+        }

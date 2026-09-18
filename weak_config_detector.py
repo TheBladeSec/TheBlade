@@ -116,6 +116,8 @@ def run_detection(ip, file="result.json"):
     ssh_open   = get_status(results, 22)  == "OPEN"
     ftp_open   = get_status(results, 21)  == "OPEN"
 
+    advanced_results = {}
+
     if http_open or https_open or ssh_open or ftp_open:
         print()
         choice = input("Do you want to do Advanced Detection? [Y/n]: ").strip().lower()
@@ -126,11 +128,11 @@ def run_detection(ip, file="result.json"):
             if ssh_open:   open_ports.append(22)
             if ftp_open:   open_ports.append(21)
 
-            run_banner_disclosure(ip, open_ports)
-            run_https_redirect_check(ip, open_ports)
-            run_directory_listing_check(ip, open_ports)
-            run_admin_interface_check(ip, open_ports)
-            run_ftp_anonymous_check(ip, open_ports)
+            advanced_results["banner_disclosure"] = run_banner_disclosure(ip, open_ports)
+            advanced_results["https_redirect"]    = run_https_redirect_check(ip, open_ports)
+            advanced_results["directory_listing"] = run_directory_listing_check(ip, open_ports)
+            advanced_results["admin_interface"]   = run_admin_interface_check(ip, open_ports)
+            advanced_results["ftp_anonymous"]     = run_ftp_anonymous_check(ip, open_ports)
         else:
             print("Skipping Advanced Detection.")
 
@@ -140,7 +142,7 @@ def run_detection(ip, file="result.json"):
     open_ports_data    = load_port_file("open_ports.json")
     closed_ports_data  = load_port_file("closed_ports.json")
     filtered_ports_data = load_port_file("filtered_ports.json")
-    generate_report(ip, open_ports_data, closed_ports_data, filtered_ports_data, findings)
+    generate_report(ip, open_ports_data, closed_ports_data, filtered_ports_data, findings, advanced_results)
 
 
 ip = sys.argv[1] if len(sys.argv) > 1 else input("\nEnter the IP Address that was scanned: ").strip()
