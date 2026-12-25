@@ -1,161 +1,146 @@
-# 🗡️ The Blade — Network Security Auditor
+# THE BLADE — Network Security Auditor
 
-> A smart, modular network security auditing tool built for internal enterprise network assessments.  
-> Scans target systems, detects running services, identifies weak configurations, and generates PDF reports.
+THE BLADE is a Python-based command-line prototype for **authorized network security assessments**. It performs a targeted TCP connect scan, applies rule-based checks to selected exposed services, optionally makes additional HTTP/HTTPS and FTP requests, and generates a PDF summary.
 
----
+> **Project status:** Experimental / educational prototype. It is not a production-grade vulnerability scanner and its findings require manual verification.
 
-## 📸 Preview
+## Important: this tool performs active scanning
 
-```
-  ████████╗██╗  ██╗███████╗    ██████╗ ██╗      █████╗ ██████╗ ███████╗
-  ╚══██╔══╝██║  ██║██╔════╝    ██╔══██╗██║     ██╔══██╗██╔══██╗██╔════╝
-     ██║   ███████║█████╗      ██████╔╝██║     ███████║██║  ██║█████╗
-     ██║   ██╔══██║██╔══╝      ██╔══██╗██║     ██╔══██║██║  ██║██╔══╝
-     ██║   ██║  ██║███████╗    ██████╔╝███████╗██║  ██║██████╔╝███████╗
-     ╚═╝   ╚═╝  ╚═╝╚══════╝   ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═════╝ ╚══════╝
+THE BLADE is **not a passive monitoring tool**. Running it sends traffic to the selected target, including:
 
-  ───────────────────────────────────────────────────────────
-      [ N E T W O R K   S E C U R I T Y   A U D I T O R ]
-  ───────────────────────────────────────────────────────────
+- A ping request to check whether the host responds.
+- TCP connection attempts to a predefined set of 15 ports.
+- Optional HTTP/HTTPS requests to check response headers, redirects, common directory-listing indicators, and possible administrative paths.
+- Optional FTP authentication attempts using a small predefined set of common, guest, and anonymous-style login combinations.
 
-  Version 1.0
-  [+] Port Scanner Loaded
-  [+] Service Detection Engine Loaded
-  [+] Configuration Analyzer Loaded
-  [+] Advanced Detection Engine Loaded
-```
+These actions may be recorded by firewalls, intrusion-detection systems, web servers, or security monitoring platforms. Repeated FTP login attempts may trigger rate limits or account-lockout controls. HTTP requests may follow redirects, so check that redirect destinations are also within the authorized assessment scope.
 
----
+**Only scan systems that you own or for which you have explicit permission.** Obtain written authorization, confirm the permitted IP addresses and checks, and agree on a testing window before running the tool. Do not use it against public, third-party, production, or fragile systems without explicit approval for these specific tests.
 
-## ⚙️ Features
+## Features
 
-- **TCP Port Scanner** — Scans top 15 critical ports using TCP Connect scan
-- **Service Detection Engine** — Identifies services running on open ports
-- **Weak Configuration Detection** — Detects common misconfigurations with risk scores
-- **Advanced Detection Suite:**
-  - Banner Disclosure (HTTP, HTTPS, SSH, FTP)
-  - HTTPS Redirect Check
-  - Directory Listing Detection (100+ paths)
-  - Admin Interface Exposure (OWASP-based path list)
-  - FTP Anonymous Login Check
-- **PDF Report Generation** — Structured report with all findings
+### 1. Targeted TCP port scan
 
----
+The basic scan attempts TCP connections to these 15 ports:
 
-## 🗂️ Project Structure
+`21, 22, 23, 80, 443, 445, 3389, 5900, 161, 1433, 3306, 5432, 27017, 8080, 8443`
 
-```
-Socket-Scan/
-│
-├── testing.py                 # Main entry point — port scanner
-├── weak_config_detector.py    # Orchestrator — runs all detection modules
-│
-├── banner_disclosure.py       # Advanced: banner grabbing (HTTP/SSH/FTP)
-├── https_redirect.py          # Advanced: HTTPS redirect check
-├── directory_listing.py       # Advanced: directory listing detection
-├── admin_interface.py         # Advanced: admin interface exposure
-├── ftp_anonymous.py           # Advanced: FTP anonymous login check
-│
-├── ping_sweep.py              # Ping sweep utility (multi-device, beta)
-├── reports.py                 # PDF report generator
-│
-├── requirements.txt           # Third-party dependencies
-├── README.md                  # This file
-└── .gitignore                 # Files excluded from version control
-```
+The output groups detected ports into open, closed, and filtered categories. Service names are assigned from the port number using a built-in mapping; the tool does **not** perform comprehensive service fingerprinting or version detection during this stage. Port-state classification is basic and may not distinguish every firewall or network condition accurately.
 
----
+### 2. Rule-based exposure checks
 
-## 🖥️ Supported Platforms
+The configuration checks look for selected service-exposure patterns, including:
 
-| Platform | Supported |
-|----------|-----------|
-| Windows  | ✅ Yes    |
-| Linux    | ✅ Yes    |
-| macOS    | ⚠️ Untested |
+- FTP and Telnet exposure.
+- SSH exposure.
+- HTTP available without HTTPS on the checked ports.
+- Exposed database ports (MSSQL, MySQL, PostgreSQL, and MongoDB).
+- RDP, SMB, VNC, and SNMP exposure.
 
----
+The numeric scores shown by this module are project-defined heuristics, **not CVSS scores** and not proof that a service is vulnerable. An exposed port can be legitimate in a particular environment; review each finding in context.
 
-## 📦 Requirements
+### 3. Optional advanced checks
 
-- Python 3.8 or higher
-- pip
+After the basic scan, the tool can offer additional checks when relevant ports are open:
 
-**Third-party dependencies** (installed via pip):
+- **Banner disclosure:** reads selected HTTP/HTTPS response headers and SSH/FTP banners.
+- **HTTPS redirect:** makes a basic check for an HTTP-to-HTTPS redirect. The current check recognizes HTTP 301 and 302 responses; it is not a full TLS or web-transport assessment.
+- **Directory-listing indicators:** requests predefined common paths and looks for known directory-listing response signatures.
+- **Possible administrative interfaces:** requests a predefined list of administrative-looking paths. HTTP response codes such as 200, 401, or 403 are only indicators; they do not prove that an administrative panel is usable or accessible without authentication.
+- **FTP login check:** tries a limited, predefined set of candidate FTP usernames and passwords to identify whether one is accepted. This is an active authentication test, not merely a passive anonymous-login observation. It can trigger server monitoring or lockout policies.
 
-| Library      | Purpose                        |
-|--------------|--------------------------------|
-| `requests`   | HTTP requests for web checks   |
-| `urllib3`    | SSL warning suppression        |
-| `colorama`   | Terminal color output          |
-| `reportlab`  | PDF report generation          |
+Some HTTP checks currently disable TLS certificate verification. As a result, they should not be treated as certificate-validation or TLS-security tests.
 
-> All other modules used (`socket`, `os`, `re`, `ftplib`, etc.) are part of Python's standard library and require no installation.
+### 4. Reports
 
----
+The tool writes scan results as JSON files and generates a PDF report containing port results and the checks that were run.
 
-## 🚀 Installation
+## Requirements and platform notes
 
-**1. Clone the repository**
+- Python 3
+- `pip`
+- Dependencies listed in `requirements.txt`:
+  - `requests`
+  - `urllib3`
+  - `colorama`
+  - `reportlab`
+
+**Windows is the expected platform for the current implementation.** The host-availability check uses Windows-style `ping -n 1` arguments and looks for `TTL=` in the output. Linux and macOS support has not been established; the ping check may need changes before it works correctly on those systems.
+
+## Installation
+
+Clone the repository:
+
 ```bash
-git clone https://github.com/TheBladeSec/Socket-Scan.git
-cd Socket-Scan
+git clone https://github.com/TheBladeSec/TheBlade.git
+cd TheBlade
 ```
 
-**2. Install dependencies**
+Create and activate a virtual environment (recommended):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
----
+If PowerShell blocks virtual-environment activation, use the Python executable inside `.venv\Scripts\` directly or follow Python's official virtual-environment guidance for your system.
 
-## ▶️ Usage
+## Usage
+
+Run the command-line application:
 
 ```bash
 python main.py
 ```
 
-- Enter the target IP address when prompted
-- Choose whether to run Advanced Detection after the basic scan
-- A PDF report is automatically generated in the `reports/` folder
+When prompted, enter the IP address of the authorized target. The current workflow first checks whether the host responds to ping. If it does not receive the expected response, the scan exits instead of proceeding. A host that blocks ICMP may therefore be treated as unavailable even if some TCP services are reachable.
 
----
+After the port scan, the tool runs the rule-based exposure checks and may ask whether to run the optional advanced checks.
 
-## 📊 Output Files
+## Generated files
 
-| File | Description |
+The following files are created at runtime:
+
+| Output | Description |
 |---|---|
-| `reports/<ip>_report.pdf` | Full PDF security report |
-| `open_ports.json` | List of open ports found |
-| `closed_ports.json` | List of closed ports |
-| `filtered_ports.json` | List of filtered ports |
-| `result.json` | Combined scan results |
+| `result.json` | Combined results for the checked ports |
+| `open_ports.json` | Ports classified as open |
+| `closed_ports.json` | Ports classified as closed |
+| `filtered_ports.json` | Ports classified as filtered |
+| `reports/<target-ip>_report.pdf` | PDF summary of the scan and applicable findings |
 
-> These files are generated at runtime and are excluded from version control via `.gitignore`.
+These files may contain target addresses, service information, response headers, banners, and assessment results. The PDF can also contain a successful FTP username and password if the FTP check accepts a candidate. Protect generated reports as sensitive assessment data and do not commit them to the repository.
 
----
+## Known limitations
 
-## ⚠️ Disclaimer
+- The basic scan checks only the 15 ports listed above using TCP connections; it does not perform UDP scanning. In particular, port 161 is probed over TCP even though SNMP is commonly exposed over UDP, so the current SNMP indicator does not establish whether UDP-based SNMP is exposed.
+- Port-to-service labels are inferred from port numbers and are not confirmed by comprehensive service fingerprinting.
+- Port-state classification and exposure scores are heuristic and can produce false positives or false negatives.
+- Administrative-path responses and directory-listing signatures are indicators that need manual confirmation.
+- The HTTPS redirect check is limited to a basic 301/302 redirect check.
+- Some HTTPS requests currently skip certificate verification.
+- The FTP check makes multiple candidate login attempts and should only be enabled when explicitly included in the authorized scope.
+- The current ping implementation is Windows-oriented.
+- The project has no claim of comprehensive vulnerability coverage and should not replace manual review or a properly scoped professional assessment.
 
-This tool is intended for **authorized security testing and educational purposes only**.  
-Only use it against systems you **own** or have **explicit written permission** to test.  
-The authors are not responsible for any misuse or damage caused by this tool.  
-Unauthorized scanning may be **illegal** in your country.
+## AI-assisted development and review status
 
----
+Parts of THE BLADE were developed with assistance from Claude. The implementation has not yet received a complete independent code and security audit, and the maintainers may not have independently validated every implementation detail. Treat the code as experimental: inspect it before execution, test it in an isolated lab first, and independently verify findings before making security decisions. AI-assisted development does not guarantee correctness, safety, or originality.
 
-## 👥 Contributors
+## Contributors
 
-  Noel Massey                                                
-  Joy Patel                                                                                        
-  Om Rathwa                                                                                                                           
-  Krunalsinh Parmar                                                                                
-  Nirmalsharan Patel                                                                                              
+- Noel Massey
+- Joy Patel
+- Om Rathwa
+- Krunalsinh Parmar
+- Nirmalsharan Patel
 
----
+## License
 
-## 📄 License
-
-This project is licensed under the **Apache License 2.0**.  
-See the [LICENSE](LICENSE) file for details.
+THE BLADE is distributed under the [Apache License, Version 2.0](LICENSE). See the `LICENSE` file for the full terms.
