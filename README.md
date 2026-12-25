@@ -4,6 +4,25 @@ THE BLADE is a Python-based command-line prototype for **authorized network secu
 
 > **Project status:** Experimental / educational prototype. It is not a production-grade vulnerability scanner and its findings require manual verification.
 
+## Disclaimer & Intended Use
+
+THE BLADE was developed as a **cybersecurity hackathon project** to demonstrate network security auditing concepts, technical implementation, and practical security assessment techniques. It is an educational and experimental project, **not an industrial-grade security product**, and it has not been designed, tested, or certified for production-critical environments.
+
+### Authorized Use Only
+- THE BLADE is intended to be used only in environments where the user has explicit authorization to conduct security assessments.
+- Users must obtain appropriate permission from the system or network owner before running scans or security checks.
+- Unauthorized scanning, testing, or assessment of systems and networks is strictly discouraged.
+- Users are responsible for ensuring that their use of THE BLADE complies with applicable laws, regulations, organizational policies, and authorization boundaries.
+
+### Responsibility & Liability
+The developers and contributors of THE BLADE do not authorize, encourage, or endorse unauthorized access, scanning, disruption, or misuse of computer systems.
+
+Users are responsible for their actions while operating the tool, including obtaining authorization, selecting scan targets, configuring assessments, and handling scan results.
+
+To the extent permitted by applicable law, the developers and contributors disclaim warranties and liability arising from the use, misuse, or inability to use this project. Nothing in this disclaimer excludes liability that cannot legally be excluded under applicable law.
+
+**By using THE BLADE, you acknowledge that you are responsible for ensuring that your activities are authorized and lawful.**
+
 ## Important: this tool performs active scanning
 
 THE BLADE is **not a passive monitoring tool**. Running it sends traffic to the selected target, including:
